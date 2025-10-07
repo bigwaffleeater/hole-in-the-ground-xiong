@@ -1,8 +1,12 @@
 # Assignment 2: Hole in the Ground
-Name:
+Name: Alex Xiong
 
-UMN Internet ID:
+UMN Internet ID: xion2652
 
-Third Party Assets:
+Third Party Assets: None
 
-Wizard Functionality:
+Wizard Functionality: Multiple Levels
+I saw that there was an opportunity for adding multiple levels into the game within the code. 
+Using the code, I added 2 levels; the first level features 8 balls of varying sizes to collect.
+The second level features 16 balls that are the same size.
+Upon completion of the second level, the game is finished and the player has won.
