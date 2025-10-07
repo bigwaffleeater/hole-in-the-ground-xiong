@@ -48,7 +48,16 @@ export class RigidBody extends gfx.Mesh3
         // 1. Define an acceleration due to gravity 3D vector
         // 2. Update the 3D velocity vector, given the acceleration
         // 3. Update the 3D position, given the velocity
+
+            // PART 2: RIGID BODY PHYSICS
+    
+        // Acceleration is a vector
+        const acceleration = new Vector3(0, RigidBody.gravity, 0);
         
+        // Vector math and v' = v + a * dt (velocity), p' = p + v * dt (position)
+        this.velocity.add(Vector3.multiplyScalar(acceleration, deltaTime));
+        
+        this.position.add(Vector3.multiplyScalar(this.velocity, deltaTime));
 
     }
 

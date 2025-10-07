@@ -145,7 +145,7 @@ export class App extends gfx.GfxApp
         const frictionSlowDown = 0.9;
 
         // Hole radius scale factor
-        const holeScaleFactor = 1.25;
+        const holeScaleFactor = 1.1;
 
         // Move hole based on the user input
         this.hole.position.x += this.inputVector.x * holeSpeed * deltaTime;
@@ -154,7 +154,24 @@ export class App extends gfx.GfxApp
         // PART 1: HOLE MOVEMENT
         // This would be a good place to add boundary checks to prevent the
         // hole from leaving the play area.
+        const playAreaMin = Vector3.subtract(this.playAreaCenterPt, Vector3.multiplyScalar(this.playAreaSize, 0.5));
+        const playAreaMax = Vector3.add(this.playAreaCenterPt, Vector3.multiplyScalar(this.playAreaSize, 0.5));
 
+        // Constrain hole X position (left-right)
+        if (this.hole.position.x - this.holeRadius < playAreaMin.x) {
+            this.hole.position.x = playAreaMin.x + this.holeRadius;
+        }
+        if (this.hole.position.x + this.holeRadius > playAreaMax.x) {
+            this.hole.position.x = playAreaMax.x - this.holeRadius;
+        }
+
+        // Constrain hole Z position (forward-backward)
+        if (this.hole.position.z - this.holeRadius < playAreaMin.z) {
+            this.hole.position.z = playAreaMin.z + this.holeRadius;
+        }
+        if (this.hole.position.z + this.holeRadius > playAreaMax.z) {
+            this.hole.position.z = playAreaMax.z - this.holeRadius;
+        }
 
 
         // Update rigid body physics
@@ -214,15 +231,130 @@ export class App extends gfx.GfxApp
     handleBoundaryCollision(rb: RigidBody, frictionSlowDown: number): void
     {
         // PART 3: BOUNDARY COLLISIONS        
+        const playAreaMin = Vector3.subtract(this.playAreaCenterPt, Vector3.multiplyScalar(this.playAreaSize, 0.5));
+        const playAreaMax = Vector3.add(this.playAreaCenterPt, Vector3.multiplyScalar(this.playAreaSize, 0.5));
 
- 
+
+        // Boundary checking for floor
+         if (rb.position.y - rb.getRadius() <= 0) {
+            // Ball will never go underneath the floor so y coordinate has to at least be the radius
+            rb.position.y = rb.getRadius();
+            
+            // Make ball bounce off ground
+            rb.velocity.y *= -1;
+            
+            // Apply friction to slow down the ball
+            rb.velocity.multiplyScalar(frictionSlowDown);
+        }
+
+        // Boundary checking for left wall
+        if (rb.position.x - rb.getRadius() <= playAreaMin.x) {
+            // Ball will never go beyond left wall so x coordinate has to be at least the radius + the playAreaMin
+            rb.position.x = playAreaMin.x + rb.getRadius();
+            
+            // Bounce the ball off the left wall
+            rb.velocity.x *= -1;
+            
+            // Apply friction
+            rb.velocity.multiplyScalar(frictionSlowDown);
+        }
+
+        // Boundary checking for right wall
+        if (rb.position.x + rb.getRadius() >= playAreaMax.x) {
+            // Ball will never go beyond right wall so x coordinate has to be at least the playAreaMax - radius
+            rb.position.x = playAreaMax.x - rb.getRadius();
+            
+            // Bounce the ball off the right wall
+            rb.velocity.x *= -1;
+            
+            // Apply friction
+            rb.velocity.multiplyScalar(frictionSlowDown);
+        }
+
+        // Z coordinate is Y coordinate on flat plane (flipped???)
+        // Boundary checking for back wall (furthest from camera)
+        if (rb.position.z - rb.getRadius() <= playAreaMin.z) {
+            // Ball will never go beyond the far wall so z coordinate has to at least be the min z coordinate + ball radius
+            rb.position.z = playAreaMin.z + rb.getRadius();
+            
+            // Bounce ball off the far wall
+            rb.velocity.z *= -1;
+            
+            // Apply friction
+            rb.velocity.multiplyScalar(frictionSlowDown);
+        }
+
+        // Z coordinate is Y coordinate on flat plane (flipped???)
+        // Boundary checking for front wall (closest to camera)
+        if (rb.position.z + rb.getRadius() >= playAreaMax.z) {
+            // Ball will never go beyond the close wall so z coordinate has to at least be the max z coordinate - ball radius
+            rb.position.z = playAreaMax.z - rb.getRadius();
+            
+            // Bounce the ball off the close wall
+            rb.velocity.z *= -1;
+            
+            // Apply friction
+            rb.velocity.multiplyScalar(frictionSlowDown);
+        }
+
     }
 
 
     handleObjectCollision(rb1: RigidBody, rb2: RigidBody, frictionSlowDown: number): void
     {
         // PART 4: RIGID BODY COLLISIONS
-
+        
+        // Compare the distance of the balls with the sum of the radiuses of the balls
+        const distance = rb1.position.distanceTo(rb2.position);
+        const radiusSum = rb1.getRadius() + rb2.getRadius();
+        
+        // If the sum of the radiuses of the balls are greater than the distance of the 
+        // two balls, that means there is a collision (otherwise the two balls would be inside each other)
+        if (distance <= radiusSum) {
+            // Calculate the amount of how much the two balls overlap 
+            const overlap = radiusSum - distance;
+            
+            // Calculate the collision normal to find correct direction of where spheres will go
+            const collisionNormal = Vector3.subtract(rb1.position, rb2.position);
+            collisionNormal.normalize();
+            
+            // Move each sphere half the penetration distance so that spheres are no longer overlap
+            const correctionVector = Vector3.multiplyScalar(collisionNormal, overlap / 2);
+            rb1.position.add(correctionVector);
+            rb2.position.subtract(correctionVector);
+            
+            
+            // Store original velocities before modification
+            const originalVelocity1 = rb1.velocity.clone();
+            const originalVelocity2 = rb2.velocity.clone();
+            
+            // Calculate rb1's velocity relative to rb2
+            const relativeVelocity1 = Vector3.subtract(originalVelocity1, originalVelocity2);
+            
+            // Reflect rb1's relative velocity around the collision normal
+            relativeVelocity1.reflect(collisionNormal);
+            
+            // Calculate rb1's new absolute velocity
+            rb1.velocity = Vector3.add(relativeVelocity1, originalVelocity2);
+            
+            
+            // Calculate rb2's velocity relative to rb1
+            const relativeVelocity2 = Vector3.subtract(originalVelocity2, originalVelocity1);
+            
+            // For rb2, the normal points in the opposite direction
+            const collisionNormal2 = Vector3.multiplyScalar(collisionNormal, -1);
+            
+            // Reflect rb2's relative velocity around its collision normal
+            relativeVelocity2.reflect(collisionNormal2);
+            
+            // Calculate rb2's new absolute velocity
+            rb2.velocity = Vector3.add(relativeVelocity2, originalVelocity1);
+            
+            
+            // Apply friction to both spheres
+            rb1.velocity.multiplyScalar(frictionSlowDown);
+            rb2.velocity.multiplyScalar(frictionSlowDown);
+        }
  
     }
 
@@ -308,6 +440,39 @@ export class App extends gfx.GfxApp
             rb4.setRadius(0.5);
             rb4.velocity.set(15, 10, -20);
             this.rigidBodies.add(rb4);
+
+
+            const rb5 = new RigidBody(this.sphere);
+            rb5.material = new gfx.GouraudMaterial();
+            rb5.material.setColor(gfx.Color.PURPLE);
+            rb5.position.set(12, 0.5, -5);
+            rb5.setRadius(1);
+            rb5.velocity.set(2, 2, 2);
+            this.rigidBodies.add(rb5);
+
+            const rb6 = new RigidBody(this.sphere);
+            rb6.material = new gfx.GouraudMaterial();
+            rb6.material.setColor(gfx.Color.WHITE);
+            rb6.position.set(5, 5, 0);
+            rb6.setRadius(1.2);
+            rb6.velocity.set(0, 2, 0);
+            this.rigidBodies.add(rb6);
+
+            const rb7 = new RigidBody(this.sphere);
+            rb7.material = new gfx.GouraudMaterial();
+            rb7.material.setColor(gfx.Color.BLACK);
+            rb7.position.set(-12, 2, -3);
+            rb7.setRadius(1.3);
+            rb7.velocity.set(0, 2, 0);
+            this.rigidBodies.add(rb7);
+
+            const rb8 = new RigidBody(this.sphere);
+            rb8.material = new gfx.GouraudMaterial();
+            rb8.material.setColor(gfx.Color.CYAN);
+            rb8.position.set(-16, 5, 24);
+            rb8.setRadius(1.5);
+            rb8.velocity.set(0, 2, 0);
+            this.rigidBodies.add(rb8);
         }
         // The user has finished the test scene
         else if(this.stage == 2)
@@ -316,12 +481,146 @@ export class App extends gfx.GfxApp
             
             // PART 5: CREATE YOUR OWN GAME
             // COMMENT OUT THIS CODE
-            this.text.text = 'Create your own game!';
+            this.text.text = 'Stage 2:';
             this.text.updateTextureImage();
             this.textPlane.visible = true;
 
             // ADD YOUR CODE HERE
 
+        }
+
+        else if (this.stage == 3) {
+            this.textPlane.visible = false;
+            
+            const rb1 = new RigidBody(this.sphere);
+            rb1.material = new gfx.GouraudMaterial();
+            rb1.material.setColor(gfx.Color.RED);
+            rb1.position.set(0, 0.25, 7.5);
+            rb1.setRadius(0.25);
+            rb1.velocity.set(0, 10, -4);
+            this.rigidBodies.add(rb1);
+    
+            const rb2 = new RigidBody(this.sphere);
+            rb2.material = new gfx.GouraudMaterial();
+            rb2.material.setColor(gfx.Color.GREEN);
+            rb2.position.set(-8, 1, -5);
+            rb2.setRadius(0.25);
+            rb2.velocity.set(4, 0, 0);
+            this.rigidBodies.add(rb2);
+    
+            const rb3 = new RigidBody(this.sphere);
+            rb3.material = new gfx.GouraudMaterial();
+            rb3.material.setColor(gfx.Color.BLUE);
+            rb3.position.set(8, 1, -4.5);
+            rb3.setRadius(0.25);
+            rb3.velocity.set(-9, 0, 0);
+            this.rigidBodies.add(rb3);
+    
+            const rb4 = new RigidBody(this.sphere);
+            rb4.material = new gfx.GouraudMaterial();
+            rb4.material.setColor(gfx.Color.YELLOW);
+            rb4.position.set(0, 0.25, -12);
+            rb4.setRadius(0.25);
+            rb4.velocity.set(15, 10, -20);
+            this.rigidBodies.add(rb4);
+
+
+            const rb5 = new RigidBody(this.sphere);
+            rb5.material = new gfx.GouraudMaterial();
+            rb5.material.setColor(gfx.Color.PURPLE);
+            rb5.position.set(12, 0.5, -5);
+            rb5.setRadius(0.25);
+            rb5.velocity.set(2, 2, 2);
+            this.rigidBodies.add(rb5);
+
+            const rb6 = new RigidBody(this.sphere);
+            rb6.material = new gfx.GouraudMaterial();
+            rb6.material.setColor(gfx.Color.WHITE);
+            rb6.position.set(5, 5, 0);
+            rb6.setRadius(0.25);
+            rb6.velocity.set(0, 2, 0);
+            this.rigidBodies.add(rb6);
+
+            const rb7 = new RigidBody(this.sphere);
+            rb7.material = new gfx.GouraudMaterial();
+            rb7.material.setColor(gfx.Color.BLACK);
+            rb7.position.set(-12, 2, -3);
+            rb7.setRadius(0.25);
+            rb7.velocity.set(0, 2, 0);
+            this.rigidBodies.add(rb7);
+
+            const rb8 = new RigidBody(this.sphere);
+            rb8.material = new gfx.GouraudMaterial();
+            rb8.material.setColor(gfx.Color.CYAN);
+            rb8.position.set(5, 0, 5);
+            rb8.setRadius(0.25);
+            rb8.velocity.set(3, 0, 0);
+            this.rigidBodies.add(rb8);
+
+            const rb9 = new RigidBody(this.sphere);
+            rb9.material = new gfx.GouraudMaterial();
+            rb9.material.setColor(gfx.Color.RED);
+            rb9.position.set(-12, 0.25, 12);
+            rb9.setRadius(0.25);
+            rb9.velocity.set(19, 10, 2);
+            this.rigidBodies.add(rb9);
+    
+            const rb10 = new RigidBody(this.sphere);
+            rb10.material = new gfx.GouraudMaterial();
+            rb10.material.setColor(gfx.Color.GREEN);
+            rb10.position.set(-10, 5, -10);
+            rb10.setRadius(0.25);
+            rb10.velocity.set(1, 1, 2);
+            this.rigidBodies.add(rb10);
+    
+            const rb11 = new RigidBody(this.sphere);
+            rb11.material = new gfx.GouraudMaterial();
+            rb11.material.setColor(gfx.Color.BLUE);
+            rb11.position.set(-1, 5, 0);
+            rb11.setRadius(0.25);
+            rb11.velocity.set(3, 0, 3);
+            this.rigidBodies.add(rb11);
+    
+            const rb12 = new RigidBody(this.sphere);
+            rb12.material = new gfx.GouraudMaterial();
+            rb12.material.setColor(gfx.Color.YELLOW);
+            rb12.position.set(-10, 0, 9);
+            rb12.setRadius(0.25);
+            rb12.velocity.set(0, 0, 0);
+            this.rigidBodies.add(rb12);
+
+
+            const rb13 = new RigidBody(this.sphere);
+            rb13.material = new gfx.GouraudMaterial();
+            rb13.material.setColor(gfx.Color.PURPLE);
+            rb13.position.set(-0.5, 0.5, -0.5);
+            rb13.setRadius(0.25);
+            rb13.velocity.set(23, 0, 2);
+            this.rigidBodies.add(rb13);
+
+            const rb14 = new RigidBody(this.sphere);
+            rb14.material = new gfx.GouraudMaterial();
+            rb14.material.setColor(gfx.Color.WHITE);
+            rb14.position.set(20, 9, 2);
+            rb14.setRadius(0.25);
+            rb14.velocity.set(-5, -3, -1);
+            this.rigidBodies.add(rb14);
+
+            const rb15 = new RigidBody(this.sphere);
+            rb15.material = new gfx.GouraudMaterial();
+            rb15.material.setColor(gfx.Color.BLACK);
+            rb15.position.set(0, 0, 0);
+            rb15.setRadius(0.25);
+            rb15.velocity.set(0, 0, 0);
+            this.rigidBodies.add(rb15);
+
+            const rb16 = new RigidBody(this.sphere);
+            rb16.material = new gfx.GouraudMaterial();
+            rb16.material.setColor(gfx.Color.CYAN);
+            rb16.position.set(0, 5, 0);
+            rb16.setRadius(0.25);
+            rb16.velocity.set(0, -1, -3);
+            this.rigidBodies.add(rb16);
         }
         // The user has finished the game
         else
@@ -405,7 +704,7 @@ export class App extends gfx.GfxApp
 
     onMouseDown(event: MouseEvent): void 
     {
-        if(this.stage==0)
+        if(this.stage==0 || this.stage ==2)
             this.startNextStage();
         else
             this.onMouseMove(event);
