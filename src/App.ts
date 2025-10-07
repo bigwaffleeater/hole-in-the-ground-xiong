@@ -496,7 +496,7 @@ export class App extends gfx.GfxApp
             rb1.material = new gfx.GouraudMaterial();
             rb1.material.setColor(gfx.Color.RED);
             rb1.position.set(0, 0.25, 7.5);
-            rb1.setRadius(0.25);
+            rb1.setRadius(0.1);
             rb1.velocity.set(0, 10, -4);
             this.rigidBodies.add(rb1);
     
@@ -504,7 +504,7 @@ export class App extends gfx.GfxApp
             rb2.material = new gfx.GouraudMaterial();
             rb2.material.setColor(gfx.Color.GREEN);
             rb2.position.set(-8, 1, -5);
-            rb2.setRadius(0.25);
+            rb2.setRadius(0.15);
             rb2.velocity.set(4, 0, 0);
             this.rigidBodies.add(rb2);
     
@@ -512,7 +512,7 @@ export class App extends gfx.GfxApp
             rb3.material = new gfx.GouraudMaterial();
             rb3.material.setColor(gfx.Color.BLUE);
             rb3.position.set(8, 1, -4.5);
-            rb3.setRadius(0.25);
+            rb3.setRadius(0.2);
             rb3.velocity.set(-9, 0, 0);
             this.rigidBodies.add(rb3);
     
@@ -529,7 +529,7 @@ export class App extends gfx.GfxApp
             rb5.material = new gfx.GouraudMaterial();
             rb5.material.setColor(gfx.Color.PURPLE);
             rb5.position.set(12, 0.5, -5);
-            rb5.setRadius(0.25);
+            rb5.setRadius(0.3);
             rb5.velocity.set(2, 2, 2);
             this.rigidBodies.add(rb5);
 
@@ -537,7 +537,7 @@ export class App extends gfx.GfxApp
             rb6.material = new gfx.GouraudMaterial();
             rb6.material.setColor(gfx.Color.WHITE);
             rb6.position.set(5, 5, 0);
-            rb6.setRadius(0.25);
+            rb6.setRadius(0.35);
             rb6.velocity.set(0, 2, 0);
             this.rigidBodies.add(rb6);
 
@@ -545,7 +545,7 @@ export class App extends gfx.GfxApp
             rb7.material = new gfx.GouraudMaterial();
             rb7.material.setColor(gfx.Color.BLACK);
             rb7.position.set(-12, 2, -3);
-            rb7.setRadius(0.25);
+            rb7.setRadius(0.4);
             rb7.velocity.set(0, 2, 0);
             this.rigidBodies.add(rb7);
 
@@ -553,7 +553,7 @@ export class App extends gfx.GfxApp
             rb8.material = new gfx.GouraudMaterial();
             rb8.material.setColor(gfx.Color.CYAN);
             rb8.position.set(5, 0, 5);
-            rb8.setRadius(0.25);
+            rb8.setRadius(0.45);
             rb8.velocity.set(3, 0, 0);
             this.rigidBodies.add(rb8);
 
@@ -561,7 +561,7 @@ export class App extends gfx.GfxApp
             rb9.material = new gfx.GouraudMaterial();
             rb9.material.setColor(gfx.Color.RED);
             rb9.position.set(-12, 0.25, 12);
-            rb9.setRadius(0.25);
+            rb9.setRadius(0.5);
             rb9.velocity.set(19, 10, 2);
             this.rigidBodies.add(rb9);
     
@@ -569,7 +569,7 @@ export class App extends gfx.GfxApp
             rb10.material = new gfx.GouraudMaterial();
             rb10.material.setColor(gfx.Color.GREEN);
             rb10.position.set(-10, 5, -10);
-            rb10.setRadius(0.25);
+            rb10.setRadius(0.50);
             rb10.velocity.set(1, 1, 2);
             this.rigidBodies.add(rb10);
     
@@ -577,7 +577,7 @@ export class App extends gfx.GfxApp
             rb11.material = new gfx.GouraudMaterial();
             rb11.material.setColor(gfx.Color.BLUE);
             rb11.position.set(-1, 5, 0);
-            rb11.setRadius(0.25);
+            rb11.setRadius(0.75);
             rb11.velocity.set(3, 0, 3);
             this.rigidBodies.add(rb11);
     
@@ -585,7 +585,7 @@ export class App extends gfx.GfxApp
             rb12.material = new gfx.GouraudMaterial();
             rb12.material.setColor(gfx.Color.YELLOW);
             rb12.position.set(-10, 0, 9);
-            rb12.setRadius(0.25);
+            rb12.setRadius(0.8);
             rb12.velocity.set(0, 0, 0);
             this.rigidBodies.add(rb12);
 
@@ -594,7 +594,7 @@ export class App extends gfx.GfxApp
             rb13.material = new gfx.GouraudMaterial();
             rb13.material.setColor(gfx.Color.PURPLE);
             rb13.position.set(-0.5, 0.5, -0.5);
-            rb13.setRadius(0.25);
+            rb13.setRadius(0.9);
             rb13.velocity.set(23, 0, 2);
             this.rigidBodies.add(rb13);
 
@@ -602,7 +602,7 @@ export class App extends gfx.GfxApp
             rb14.material = new gfx.GouraudMaterial();
             rb14.material.setColor(gfx.Color.WHITE);
             rb14.position.set(20, 9, 2);
-            rb14.setRadius(0.25);
+            rb14.setRadius(1.1);
             rb14.velocity.set(-5, -3, -1);
             this.rigidBodies.add(rb14);
 
@@ -610,7 +610,7 @@ export class App extends gfx.GfxApp
             rb15.material = new gfx.GouraudMaterial();
             rb15.material.setColor(gfx.Color.BLACK);
             rb15.position.set(0, 0, 0);
-            rb15.setRadius(0.25);
+            rb15.setRadius(1);
             rb15.velocity.set(0, 0, 0);
             this.rigidBodies.add(rb15);
 
@@ -618,7 +618,7 @@ export class App extends gfx.GfxApp
             rb16.material = new gfx.GouraudMaterial();
             rb16.material.setColor(gfx.Color.CYAN);
             rb16.position.set(0, 5, 0);
-            rb16.setRadius(0.25);
+            rb16.setRadius(1.5);
             rb16.velocity.set(0, -1, -3);
             this.rigidBodies.add(rb16);
         }
